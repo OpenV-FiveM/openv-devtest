@@ -7,6 +7,7 @@
   },
   "dependencies": {
     "@openv/contracts": "workspace:*",
+    "@openv/sdk-client": "workspace:*",
     "@openv/shared": "workspace:*",
     "zod": "^4.1.12"
   },
