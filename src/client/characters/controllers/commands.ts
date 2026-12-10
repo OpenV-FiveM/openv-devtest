@@ -5,6 +5,12 @@ import { Rpc } from '@openv/sdk-client';
 
 const USAGE = ['char list', 'char create <first> <last> <YYYY-MM-DD> <male|female>', 'char delete <id>'];
 
+async function spawnAt(spawnPointId: string): Promise<void> {
+  const result = await Rpc.call(CHARACTER_RPCS.spawn, { spawnPointId });
+  if (!result.ok) return console.log(`char: ${result.error}`);
+  console.log(result.data.ok ? `char: spawning at ${spawnPointId}` : `char: ${result.data.reason}`);
+}
+
 RegisterCommand(
   KERNEL_COMMANDS.char,
   async (_source: number, args: string[]) => {
@@ -36,6 +42,24 @@ RegisterCommand(
       const result = await Rpc.call(CHARACTER_RPCS.delete, { id: Number(rest[0]) });
       if (!result.ok) return console.log(`char: ${result.error}`);
       return console.log(result.data.ok ? `char: deleted #${rest[0]}` : `char: ${result.data.reason}`);
+    }
+    if ((verb === 'select' || verb === 'play') && rest[0]) {
+      const result = await Rpc.call(CHARACTER_RPCS.select, { id: Number(rest[0]) });
+      if (!result.ok) return console.log(`char: ${result.error}`);
+      if (!result.data.ok) return console.log(`char: ${result.data.reason}`);
+      const points = result.data.value;
+      if (verb === 'select') {
+        console.log('char: spawn points (char spawn <id>):');
+        for (const p of points) console.log(`  ${p.id.padEnd(12)} ${p.label}`);
+        return;
+      }
+      return spawnAt(points[0]!.id);
+    }
+    if (verb === 'spawn' && rest[0]) return spawnAt(rest[0]);
+    if (verb === 'logout') {
+      const result = await Rpc.call(CHARACTER_RPCS.logout, null);
+      if (!result.ok) return console.log(`char: ${result.error}`);
+      return console.log(result.data.ok ? 'char: logged out' : `char: ${result.data.reason}`);
     }
     for (const line of USAGE) console.log(line);
   },
