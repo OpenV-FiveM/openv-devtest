@@ -7,8 +7,8 @@ const TIMEOUT_MS = 5_000;
 let nextId = 2_000_000_000;
 const waiting = new Map<number, (reply: RpcReply | null) => void>();
 
-onNet(NET_EVENTS.rpcReply, (raw: unknown) => {
-  const parsed = rpcReplySchema.safeParse(raw);
+onNet(NET_EVENTS.rpcReply, (message: unknown) => {
+  const parsed = rpcReplySchema.safeParse(message);
   if (!parsed.success) return;
   const done = waiting.get(parsed.data.id);
   if (!done) return;
